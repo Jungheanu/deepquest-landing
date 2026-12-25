@@ -419,8 +419,6 @@
 
         .hud-tl { top: 1.2rem; left: 1.2rem; }
         .hud-tr { top: 1.2rem; right: 1.2rem; }
-        .hud-bl { bottom: 1.2rem; left: 1.2rem; }
-        .hud-br { bottom: 1.2rem; right: 1.2rem; }
 
         .hud-dot {
             display: inline-block;
@@ -472,7 +470,7 @@
         .login-btn {
             position: fixed;
             top: 1.05rem;
-            /* Sits inside the ambient clock, so the 4 HUD corners stay aligned */
+            /* Sits inside the ambient clock, so the two HUD corners stay aligned */
             right: 6.6rem;
             z-index: 12;
             font-family: 'Inter', -apple-system, sans-serif;
@@ -588,9 +586,9 @@
             .progress-ring { width: 150px; height: 150px; }
             .wordmark { font-size: 2.4rem; margin-bottom: 0; }
 
-            /* Keep only the SYS badge up top; the clock + bottom corners overflow a
-               phone, so hide them and let Login own the top-right corner cleanly. */
-            .hud-tr, .hud-bl, .hud-br { display: none; }
+            /* Keep only the SYS badge up top; the clock overflows a phone, so hide it
+               and let Login own the top-right corner cleanly. */
+            .hud-tr { display: none; }
             .hud-tl { top: 0.9rem; left: 1rem; font-size: 0.58rem; }
             .login-btn { top: 0.75rem; right: 1rem; font-size: 0.85rem; padding: 0.55rem 1.2rem; }
 
@@ -618,8 +616,6 @@
     <!-- HUD corners -->
     <div class="hud hud-tl"><span class="hud-dot"></span>SYS://deepquest.io</div>
     <div class="hud hud-tr" id="clock">00:00:00</div>
-    <div class="hud hud-bl" id="indexed">INDEXED 0 sources</div>
-    <div class="hud hud-br" id="hud-models">MODELS 0 | NODES 0</div>
 
     <!-- Login CTA → the app's sign-in. Relative on purpose: this page and /login
          are served by the same app, so it works in dev and prod unchanged. -->
@@ -786,58 +782,7 @@
             drawNetwork();
         }
 
-        // ===== 2. RESEARCH COUNTERS =====
-        // Count up to baseline, then fluctuate around it
-        const targets = { sources: 12847, models: 7, nodes: 2418 };
-        const current = { sources: 0, models: 0, nodes: 0 };
-        let settled = false;
-
-        // Fast count-up phase (dashboard loading)
-        function countUp() {
-            let done = true;
-            for (const key of ['sources', 'models', 'nodes']) {
-                if (current[key] < targets[key]) {
-                    const remaining = targets[key] - current[key];
-                    current[key] += Math.max(1, Math.ceil(remaining * 0.08));
-                    if (current[key] > targets[key]) current[key] = targets[key];
-                    done = false;
-                }
-            }
-            updateHud();
-            if (!done) {
-                setTimeout(countUp, 40);
-            } else {
-                settled = true;
-                fluctuate();
-            }
-        }
-
-        // Gentle fluctuation phase (live system feel)
-        function fluctuate() {
-            current.sources += Math.floor(Math.random() * 11) - 5; // ±5
-            current.nodes += Math.floor(Math.random() * 7) - 3;    // ±3
-            current.models += Math.random() < 0.05 ? (Math.random() < 0.5 ? 1 : -1) : 0;
-            // Keep within reasonable range
-            current.sources = Math.max(targets.sources - 30, Math.min(targets.sources + 30, current.sources));
-            current.nodes = Math.max(targets.nodes - 20, Math.min(targets.nodes + 20, current.nodes));
-            current.models = Math.max(5, Math.min(9, current.models));
-            updateHud();
-            setTimeout(fluctuate, 2000 + Math.random() * 1500);
-        }
-
-        function updateHud() {
-            document.getElementById('indexed').textContent =
-                'INDEXED ' + current.sources.toLocaleString() + ' sources';
-            document.getElementById('hud-models').textContent =
-                'MODELS ' + current.models + ' | NODES ' + current.nodes.toLocaleString();
-        }
-
-        // Start count-up after boot sequence begins
-        setTimeout(countUp, 2000);
-
-// (boot terminal + tagline removed — cleaner hero)
-
-        // ===== 4. CLOCK =====
+        // ===== 2. CLOCK =====
         function updateClock() {
             const n = new Date();
             document.getElementById('clock').textContent =
